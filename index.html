@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Free AI Website Builder</title>
+<style>
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #101827;
+  color: white;
+}
+header {
+  padding: 25px;
+  text-align: center;
+  background: #17243a;
+}
+main {
+  max-width: 600px;
+  margin: 40px auto;
+  padding: 20px;
+}
+h1 { color: #55d6be; }
+textarea, input {
+  width: 100%;
+  padding: 14px;
+  margin: 10px 0;
+  box-sizing: border-box;
+  border-radius: 8px;
+  border: 1px solid #526078;
+}
+button {
+  background: #55d6be;
+  color: #101827;
+  border: 0;
+  padding: 14px 22px;
+  border-radius: 8px;
+  font-weight: bold;
+}
+</style>
+</head>
+<body>
+<header>
+<h1>Free AI Website Builder</h1>
+<p>Create websites for your business</p>
+</header>
+<main>
+<h2>Start Your Website</h2>
+<p>Enter your business details below.</p>
+<input id="business" placeholder="Business name">
+<input id="type" placeholder="Business type">
+<textarea id="details" placeholder="Describe your business"></textarea>
+<button onclick="createWebsite()">Create Preview</button>
+<div id="result"></div>
+</main>
+<script>
+function createWebsite() {
+ const name = document.getElementById("business").value;
+ const type = document.getElementById("type").value;
+ const details = document.getElementById("details").value;
+ if (!name || !type) {
+   alert("Please enter business name and type.");
+   return;
+ }
+ document.getElementById("result").innerHTML =
+ `<h2>${name}</h2><h3>${type}</h3><p>${details}</p>`;
+}
+</script>
+</body>
+</html>
