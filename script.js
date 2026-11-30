@@ -1,4 +1,5 @@
-function createWebsite() {
+
+async function createWebsite() {
   const name = document.getElementById("business").value.trim();
   const type = document.getElementById("type").value.trim();
   const details = document.getElementById("details").value.trim();
@@ -9,16 +10,33 @@ function createWebsite() {
     return;
   }
 
-  result.innerHTML = "";
+  result.textContent = "AI is creating your website...";
 
-  const heading = document.createElement("h2");
-  heading.textContent = name;
+  try {
+    const response = await fetch(
+      "https://free-ai-web-agent.tharkitinker.workers.dev",
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          businessName: name,
+          businessType: type,
+          description: details
+        })
+      }
+    );
 
-  const category = document.createElement("h3");
-  category.textContent = type;
+    const data = await response.json();
 
-  const description = document.createElement("p");
-  description.textContent = details || "Welcome to our business!";
+    if (!response.ok) {
+      throw new Error(data.error || "AI request failed");
+    }
 
-  result.append(heading, category, description);
+    result.textContent = data.result;
+
+  } catch (error) {
+    result.textContent = "Error: " + error.message;
+  }
 }
