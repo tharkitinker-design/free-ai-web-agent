@@ -31,12 +31,15 @@ async function createWebsite() {
     const data = await response.json();
 
     if (!response.ok) {
-      throw new Error(data.error || "AI request failed");
+      result.textContent =
+        "Error " + response.status + ": " +
+        JSON.stringify(data);
+      return;
     }
 
-    result.textContent = data.result;
+    result.textContent = data.result || "AI response empty.";
 
   } catch (error) {
-    result.textContent = "Error: " + error.message;
+    result.textContent = "Connection Error: " + error.message;
   }
 }
