@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -5,6 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Free AI Website Builder</title>
 <style>
+* { box-sizing: border-box; }
 body {
   margin: 0;
   font-family: Arial, sans-serif;
@@ -12,23 +14,25 @@ body {
   color: white;
 }
 header {
-  padding: 25px;
+  padding: 25px 15px;
   text-align: center;
   background: #17243a;
 }
+h1 { color: #55d6be; }
 main {
-  max-width: 600px;
-  margin: 40px auto;
+  max-width: 850px;
+  margin: 30px auto;
   padding: 20px;
 }
-h1 { color: #55d6be; }
-textarea, input {
+input, textarea {
   width: 100%;
   padding: 14px;
   margin: 10px 0;
-  box-sizing: border-box;
   border-radius: 8px;
   border: 1px solid #526078;
+  background: white;
+  color: #101827;
+  font-size: 16px;
 }
 button {
   background: #55d6be;
@@ -37,37 +41,121 @@ button {
   padding: 14px 22px;
   border-radius: 8px;
   font-weight: bold;
+  cursor: pointer;
+}
+#result {
+  margin-top: 25px;
+  padding: 15px;
+  background: #17243a;
+  border-radius: 10px;
+  overflow-wrap: anywhere;
+}
+#preview {
+  display: none;
+  margin-top: 25px;
+  background: white;
+  border-radius: 10px;
+  overflow: hidden;
+}
+#previewFrame {
+  width: 100%;
+  height: 650px;
+  border: 0;
+  background: white;
+}
+.preview-title {
+  color: #55d6be;
+  margin-top: 35px;
 }
 </style>
-  <link rel="stylesheet" href="style.css">
 </head>
 <body>
+
 <header>
 <h1>Free AI Website Builder</h1>
-<p>Create websites for your business</p>
+<p>Create professional websites with AI</p>
 </header>
+
 <main>
-<h2>Start Your Website</h2>
-<p>Enter your business details below.</p>
+<h2>Build Your Website</h2>
+<p>Enter your business information.</p>
+
 <input id="business" placeholder="Business name">
 <input id="type" placeholder="Business type">
-<textarea id="details" placeholder="Describe your business"></textarea>
-<button onclick="createWebsite()">Create Preview</button>
+<textarea id="details" rows="5"
+placeholder="Describe your business"></textarea>
+
+<button id="createBtn" onclick="createWebsite()">
+Create My Website
+</button>
+
 <div id="result"></div>
+
+<h2 class="preview-title">Live Website Preview</h2>
+<div id="preview">
+<iframe id="previewFrame" title="Website Preview"
+sandbox="allow-scripts"></iframe>
+</div>
 </main>
+
 <script>
-function createWebsite() {
- const name = document.getElementById("business").value;
- const type = document.getElementById("type").value;
- const details = document.getElementById("details").value;
- if (!name || !type) {
-   alert("Please enter business name and type.");
-   return;
- }
- document.getElementById("result").innerHTML =
- `<h2>${name}</h2><h3>${type}</h3><p>${details}</p>`;
+async function createWebsite() {
+  const name = document.getElementById("business").value.trim();
+  const type = document.getElementById("type").value.trim();
+  const details = document.getElementById("details").value.trim();
+  const result = document.getElementById("result");
+  const button = document.getElementById("createBtn");
+
+  if (!name || !type) {
+    alert("Business name aur type likhein.");
+    return;
+  }
+
+  button.disabled = true;
+  result.textContent = "AI is creating your website...";
+
+  try {
+    const response = await fetch(
+      "https://free-ai-web-agent.tharkitinker.workers.dev",
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          businessName: name,
+          businessType: type,
+          description: details
+        })
+      }
+    );
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(JSON.stringify(data));
+    }
+
+    const html = data.result;
+
+    if (!html || typeof html !== "string") {
+      throw new Error("AI ne website ka HTML return nahi kiya.");
+    }
+
+    const preview = document.getElementById("preview");
+    const frame = document.getElementById("previewFrame");
+
+    frame.srcdoc = html;
+    preview.style.display = "block";
+    result.textContent = "Website successfully generated!";
+
+  } catch (error) {
+    result.textContent = "Error: " + error.message;
+  } finally {
+    button.disabled = false;
+  }
 }
 </script>
-  <script src="script.js"></script>
+
 </body>
 </html>
